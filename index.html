@@ -63,7 +63,8 @@ h3{font-size:15px;margin:0 0 6px}
 .link{border:0;background:none;color:var(--azul);font-weight:600;padding:0}
 .search{display:flex;gap:8px}
 .search input{flex:1;border:1.5px solid var(--borde);border-radius:12px;padding:11px 12px;background:#fff}
-.search button{border:0;border-radius:12px;background:var(--azul);color:#fff;width:46px}
+.search button{border:0;border-radius:12px;background:var(--azul);color:#fff;width:46px;display:grid;place-items:center}
+.search button svg{width:20px;height:20px}
 .impact{background:linear-gradient(135deg,var(--azul),var(--azul-2));color:#fff;border-radius:var(--radio);padding:14px;margin-top:12px}
 .impact .who{font-size:12.5px;opacity:.9}
 .impact .ttl{font-weight:700;font-size:17px;margin:2px 0 10px}
@@ -146,7 +147,7 @@ textarea.in{min-height:80px;resize:vertical}
 table.adm{width:100%;border-collapse:collapse;font-size:13px}
 table.adm td,table.adm th{padding:7px 6px;border-bottom:1px solid var(--borde);text-align:left;vertical-align:top}
 table.adm th{color:var(--gris);font-weight:600;font-size:12px}
-.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .tabs button{flex:none;border:1.5px solid var(--borde);background:#fff;border-radius:999px;padding:7px 12px;font-size:13px}
 .tabs button.on{background:var(--azul);color:#fff;border-color:var(--azul)}
 .empty{text-align:center;color:var(--gris);padding:24px 10px;font-size:14px}
@@ -224,7 +225,7 @@ function semilla(){
       u5:{nombre:"Andrés Flores", universidad:"EMI", creditos:40, ratings:[4], objetos:1, kg:1.2}
     },
     posts:[
-      P("p1","u3","academicos","Calculadoras","Calculadora científica fx-991LA","Funciona perfecto, ideal para cálculo y física. Incluye tapa.","Como nuevo","alquiler",{precio:30,periodo:"semana"},t-3*DIA,"🧮",true),
+      P("p1","u3","academicos","Calculadoras","Calculadora científica fx-991LA","Funciona perfecto, ideal para cálculo y física. Incluye tapa.","Como nuevo","alquiler",{precio:30,periodo:"semana"},t-3*DIA,"🔢",true),
       P("p2","u2","personales","Hogar y cuarto","Lámpara de escritorio LED","Luz cálida y fría, cable USB. Me mudé y ya no la uso.","Buen estado","donacion",{},t-2*DIA,"💡",true),
       P("p3","u4","personales","Hogar y cuarto","Escritorio de madera compacto","100 × 50 cm, con un cajón. Hay que recogerlo en Sopocachi.","Buen estado","venta",{precio:300},t-DIA,"🪑"),
       P("p4","u5","creativos","Arte y dibujo","Set de marcadores para arquitectura","24 colores, algunos con poca tinta.","Con detalles","trueque",{busca:"Escalímetro o regla T"},t-5*DIA,"🖍️"),
@@ -297,7 +298,7 @@ const I = {
   home:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>`,
   search:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>`,
   plus:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>`,
-  recycle:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 19H4l3-5M17 19h3l-3-5M12 4l-2 3.5M12 4l2 3.5M9 19h6M6.5 13.5L10 7.5M17.5 13.5L14 7.5"/></svg>`,
+  recycle:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-14 5.3"/><path d="M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg>`,
   user:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>`,
   leaf:`🌿`,
   g:`<svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-4z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C41 35.2 44 30 44 24c0-1.3-.1-2.7-.4-4z"/></svg>`
@@ -786,14 +787,14 @@ function bind(){
     if (d.post){ go("detalle",{id:d.post}); return; }
     if (d.chat){ go("chat",{id:d.chat}); return; }
     if (d.cat){ filtros = {q:"",cat:d.cat,tipo:"",min:"",max:"",estado:"",uni:""}; go("buscar"); return; }
-    if (b.id==="gLogin"){ R={v:"inicio",paso:"registro"}; render(); return; }
+    if (b.id==="gLogin"){ R={v:"inicio",paso:"registro"}; render(); window.scrollTo(0,0); return; }
     if (b.id==="rOk"){
       const n=$("#rNom").value.trim(), car=$("#rCar").value.trim(), ci=$("#rCi").value.trim(), foto=$("#rCiFoto").files.length;
       if(!n) return toast("Escribe tu nombre."); if(!car) return toast("Escribe tu carrera."); if(!ci && !foto) return toast("Ingresa el número o la foto de tu carnet."); if(!$("#rTerm").checked) return toast("Debes aceptar los términos para continuar.");
       Object.assign(S.me,{registrado:true,nombre:n,universidad:$("#rUni").value,carrera:car,carnet:ci||"foto",tutorial:true,verificado:false});
       U(ME).nombre = n; U(ME).universidad = S.me.universidad;
       notify(ME,"Recibimos tu carnet. Te avisamos cuando esté validado.");
-      save(); R={v:"inicio"}; render(); return;
+      save(); go("inicio"); return;
     }
     if (b.id==="simVerif"){ S.me.verificado=true; notify(ME,"Tu carnet fue validado. Ya tienes la insignia “Verificado”."); save(); toast("¡Listo! Ahora tienes la insignia “Verificado”."); render(); return; }
     // detalle
