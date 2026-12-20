@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1C3D84">
+<title>RE-CIRCULA · Prototipo</title>
+<meta name="description" content="Prototipo de RE-CIRCULA: vender, intercambiar, donar, alquilar y reciclar entre universitarios de La Paz, con Créditos Verdes.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231C3D84'/%3E%3Cpath d='M20 34a12 12 0 0 1 20-9l-4 1 8 6 1-10-3 2A16 16 0 0 0 16 34z' fill='%23fff'/%3E%3Cpath d='M44 30a12 12 0 0 1-20 9l4-1-8-6-1 10 3-2a16 16 0 0 0 26-10z' fill='%2300833B'/%3E%3C/svg%3E">
+<style>
+:root{
+  --azul:#1C3D84; --azul-2:#2B55B0; --azul-claro:#E8EEF9;
+  --verde:#00833B; --verde-claro:#E3F3EA;
+  --rojo:#D60D23; --rojo-claro:#FCE7E9;
+  --fondo:#F4F6FA; --tarjeta:#FFFFFF; --texto:#1F2430; --gris:#5F6675; --borde:#DDE2EC;
+  --alquiler:#6A4C93;
+  --radio:16px; --sombra:0 2px 10px rgba(28,61,132,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#DCE3F0;color:var(--texto);font-family:"Poppins","Roboto",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:15px;line-height:1.4}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+a{color:var(--azul)}
+.app{max-width:480px;min-height:100vh;margin:0 auto;background:var(--fondo);position:relative;display:flex;flex-direction:column;box-shadow:0 0 30px rgba(0,0,0,.12)}
+/* barra de roles (demo) */
+.rolebar{background:#132B5E;color:#fff;padding:8px 12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px}
+.rolebar .lbl{opacity:.8;margin-right:2px}
+.rolebar button{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:999px;padding:4px 10px;font-size:12.5px}
+.rolebar button.on{background:#fff;color:var(--azul);border-color:#fff;font-weight:600}
+.rolebar .save{margin-left:auto;opacity:.8}
+/* barra superior */
+.topbar{background:var(--azul);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;letter-spacing:.3px}
+.brand svg{width:30px;height:30px}
+.topbar .sp{flex:1}
+.iconbtn{position:relative;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center}
+.iconbtn svg{width:20px;height:20px}
+.badge{position:absolute;top:-3px;right:-3px;background:var(--rojo);color:#fff;border-radius:999px;font-size:10.5px;min-width:17px;height:17px;display:grid;place-items:center;padding:0 4px;font-weight:700}
+.creditpill{border:0;background:var(--verde);color:#fff;border-radius:999px;padding:7px 12px;font-weight:700;display:flex;align-items:center;gap:5px}
+main{flex:1;padding:14px 14px 96px}
+/* nav inferior */
+.bottomnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid var(--borde);display:grid;grid-template-columns:repeat(5,1fr);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+.bottomnav button{border:0;background:none;padding:8px 0 9px;color:var(--gris);font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.bottomnav button svg{width:22px;height:22px}
+.bottomnav button.on{color:var(--azul);font-weight:600}
+.bottomnav .plus{margin-top:-22px}
+.bottomnav .plus span.c{width:54px;height:54px;border-radius:50%;background:var(--verde);color:#fff;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,131,59,.4);border:4px solid #fff}
+.bottomnav .plus span.c svg{width:26px;height:26px}
+/* componentes */
+h2{font-size:17px;margin:18px 2px 10px;color:var(--azul)}
+h3{font-size:15px;margin:0 0 6px}
+.card{background:var(--tarjeta);border-radius:var(--radio);box-shadow:var(--sombra);padding:14px}
+.muted{color:var(--gris)}
+.small{font-size:12.5px}
+.row{display:flex;gap:8px;align-items:center}
+.btn{border:0;border-radius:12px;padding:11px 16px;font-weight:600;background:var(--azul);color:#fff}
+.btn.verde{background:var(--verde)}
+.btn.rojo{background:var(--rojo)}
+.btn.sec{background:var(--azul-claro);color:var(--azul)}
+.btn.ghost{background:transparent;color:var(--azul);border:1.5px solid var(--azul)}
+.btn.block{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.link{border:0;background:none;color:var(--azul);font-weight:600;padding:0}
+.search{display:flex;gap:8px}
+.search input{flex:1;border:1.5px solid var(--borde);border-radius:12px;padding:11px 12px;background:#fff}
+.search button{border:0;border-radius:12px;background:var(--azul);color:#fff;width:46px}
+.impact{background:linear-gradient(135deg,var(--azul),var(--azul-2));color:#fff;border-radius:var(--radio);padding:14px;margin-top:12px}
+.impact .who{font-size:12.5px;opacity:.9}
+.impact .ttl{font-weight:700;font-size:17px;margin:2px 0 10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:rgba(255,255,255,.14);border-radius:12px;padding:8px;text-align:center}
+.stat b{display:block;font-size:18px}
+.stat span{font-size:11px;opacity:.9}
+.cats{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:12px}
+.cat{background:#fff;border:1.5px solid var(--borde);border-radius:14px;padding:9px 2px;text-align:center;font-size:10.8px;font-weight:600;color:var(--texto)}
+.cat .ic{font-size:24px;display:block;margin-bottom:3px}
+.cat.on{border-color:var(--azul);background:var(--azul-claro)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.post{background:#fff;border-radius:var(--radio);box-shadow:var(--sombra);overflow:hidden;border:0;padding:0;text-align:left;display:flex;flex-direction:column}
+.post .ph{position:relative;aspect-ratio:4/3;background:var(--azul-claro);display:grid;place-items:center;font-size:52px;overflow:hidden}
+.post .ph img{width:100%;height:100%;object-fit:cover}
+.post .bd{padding:9px 10px 10px}
+.post .t{font-weight:600;font-size:13.5px;line-height:1.25}
+.post .p{font-weight:700;font-size:14px;margin-top:3px}
+.post .m{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:11.5px;color:var(--gris)}
+.tag{display:inline-block;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.3px}
+.ph .tag{position:absolute;top:8px;left:8px}
+.ph .star{position:absolute;top:8px;right:8px;background:var(--rojo);color:#fff;border-radius:999px;font-size:10.5px;padding:3px 8px;font-weight:700}
+.ph .st{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;border-radius:999px;font-size:10.5px;padding:2px 8px}
+.t-venta{background:var(--azul)} .t-trueque{background:var(--rojo)} .t-donacion{background:var(--verde)} .t-alquiler{background:var(--alquiler)} .t-acopio{background:#5F6675}
+.c-venta{color:var(--azul)} .c-trueque{color:var(--rojo)} .c-donacion{color:var(--verde)} .c-alquiler{color:var(--alquiler)}
+.uni{background:var(--azul-claro);color:var(--azul);border-radius:6px;padding:1px 6px;font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1.5px solid var(--borde);background:#fff;border-radius:999px;padding:6px 11px;font-size:13px;margin:0 6px 6px 0}
+.chip.on{border-color:var(--azul);background:var(--azul);color:#fff}
+label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+.in{width:100%;border:1.5px solid var(--borde);border-radius:12px;padding:10px 12px;background:#fff}
+textarea.in{min-height:80px;resize:vertical}
+.progress{height:8px;border-radius:999px;background:var(--azul-claro);overflow:hidden;margin:6px 0 14px}
+.progress i{display:block;height:100%;background:var(--verde);border-radius:999px;transition:width .3s}
+.steps{display:flex;justify-content:space-between;font-size:11px;color:var(--gris)}
+.steps .on{color:var(--azul);font-weight:700}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--borde);border-radius:14px;padding:11px;margin-bottom:8px;background:#fff;width:100%;text-align:left}
+.opt.on{border-color:var(--azul);background:var(--azul-claro)}
+.opt .e{font-size:22px}
+.list .item{display:flex;gap:10px;align-items:center;background:#fff;border-radius:14px;box-shadow:var(--sombra);padding:9px;margin-bottom:9px;border:0;width:100%;text-align:left}
+.list .item .th{width:64px;height:64px;border-radius:10px;background:var(--azul-claro);display:grid;place-items:center;font-size:30px;flex:none;overflow:hidden}
+.list .item .th img{width:100%;height:100%;object-fit:cover}
+.note{border-radius:12px;padding:10px 12px;font-size:13px;margin:10px 0}
+.note.info{background:var(--azul-claro);color:var(--azul)}
+.note.ok{background:var(--verde-claro);color:#0B5A2E}
+.note.warn{background:var(--rojo-claro);color:#8F0716}
+.verif{display:inline-flex;align-items:center;gap:3px;background:var(--verde-claro);color:var(--verde);font-weight:700;border-radius:999px;padding:2px 8px;font-size:11.5px}
+.noverif{background:var(--rojo-claro);color:var(--rojo)}
+.stars{color:#E2A300;letter-spacing:1px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13.5px}
+.kv dt{color:var(--gris)}
+.kv dd{margin:0;font-weight:600}
+.gallery{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:var(--radio)}
+.gallery>div{flex:0 0 100%;aspect-ratio:4/3;background:var(--azul-claro);display:grid;place-items:center;font-size:90px;scroll-snap-align:start;border-radius:var(--radio);overflow:hidden;position:relative}
+.gallery img{width:100%;height:100%;object-fit:cover}
+.back{border:0;background:none;color:var(--azul);font-weight:600;padding:4px 0;margin-bottom:6px;display:flex;align-items:center;gap:4px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.split div{background:var(--fondo);border-radius:10px;padding:8px;text-align:center;font-size:12.5px}
+.split b{display:block;font-size:15px}
+/* chat */
+.chatbox{display:flex;flex-direction:column;gap:6px;min-height:200px;max-height:48vh;overflow-y:auto;padding:8px;background:#EEF2F9;border-radius:14px}
+.msg{max-width:80%;padding:8px 11px;border-radius:14px;font-size:14px;background:#fff;align-self:flex-start}
+.msg.me{align-self:flex-end;background:var(--azul);color:#fff}
+.msg.sys{align-self:center;background:var(--verde-claro);color:#0B5A2E;font-size:12.5px;text-align:center;max-width:95%}
+.msg img{max-width:160px;border-radius:10px;display:block;margin-top:4px}
+.qr{display:block;margin:10px auto;border:8px solid #fff;border-radius:8px;box-shadow:var(--sombra);image-rendering:pixelated}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(15,25,50,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.sheet{background:#fff;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:18px 16px 24px}
+.sheet h3{font-size:17px;color:var(--azul)}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#1F2430;color:#fff;padding:10px 16px;border-radius:12px;font-size:13.5px;z-index:60;max-width:90%;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+/* ingreso */
+.welcome{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:28px 22px;background:linear-gradient(170deg,var(--azul) 0%,#13306B 60%,var(--verde) 140%);color:#fff;text-align:center}
+.welcome .logo{width:96px;height:96px;margin:0 auto 12px}
+.welcome h1{font-size:30px;margin:4px 0;letter-spacing:.5px}
+.welcome p{opacity:.92}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1F2430;border:0;border-radius:12px;padding:13px;font-weight:600;width:100%;margin-top:22px}
+.tut{display:grid;gap:8px;margin:10px 0}
+.tut div{display:flex;gap:10px;align-items:flex-start;background:var(--verde-claro);border-radius:12px;padding:10px;font-size:13.5px}
+.tut div b{font-size:20px}
+table.adm{width:100%;border-collapse:collapse;font-size:13px}
+table.adm td,table.adm th{padding:7px 6px;border-bottom:1px solid var(--borde);text-align:left;vertical-align:top}
+table.adm th{color:var(--gris);font-weight:600;font-size:12px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
+.tabs button{flex:none;border:1.5px solid var(--borde);background:#fff;border-radius:999px;padding:7px 12px;font-size:13px}
+.tabs button.on{background:var(--azul);color:#fff;border-color:var(--azul)}
+.empty{text-align:center;color:var(--gris);padding:24px 10px;font-size:14px}
+.reward{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;box-shadow:var(--sombra);padding:11px;margin-bottom:9px}
+.reward .ic{font-size:28px}
+.reward .cost{margin-left:auto;text-align:right}
+.hist{font-size:13px}
+.hist div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--borde)}
+.plus-c{color:var(--verde);font-weight:700}.minus-c{color:var(--rojo);font-weight:700}
+.foot{text-align:center;font-size:11.5px;color:var(--gris);padding:10px 0 0}
+.photos{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.photos .slot{aspect-ratio:1;border:1.5px dashed var(--borde);border-radius:10px;display:grid;place-items:center;background:#fff;overflow:hidden;position:relative;font-size:20px;color:var(--gris)}
+.photos .slot img{width:100%;height:100%;object-fit:cover}
+.photos .slot button{position:absolute;top:2px;right:2px;border:0;background:rgba(0,0,0,.6);color:#fff;border-radius:50%;width:20px;height:20px;font-size:12px;line-height:1}
+@media (max-width:360px){.cats{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+"use strict";
+/* =========================================================
+   RE-CIRCULA · Prototipo web
+   Demo sin servidor: los datos se guardan en este navegador
+   (localStorage). Basado en la "Guía funcional para el
+   desarrollador" y en la sección 14 del informe final.
+   Colores institucionales UPDS: azul #1C3D84, verde #00833B,
+   rojo #D60D23.
+   ========================================================= */
+const KEY = "recircula_demo_v1";
+const ME = "u1";
+const CATS = [
+  {id:"academicos", n:"Académicos", ic:"📚", subs:["Libros","Apuntes","Calculadoras","Útiles"]},
+  {id:"creativos", n:"Creativos", ic:"🎨", subs:["Arte y dibujo","Música","Fotografía","Manualidades"]},
+  {id:"tecnologicos", n:"Tecnológicos", ic:"💻", subs:["Laptops","Cargadores","Celulares","Accesorios"]},
+  {id:"personales", n:"Personales", ic:"🎒", subs:["Ropa","Mochilas","Hogar y cuarto","Deporte"]},
+  {id:"herramientas", n:"Herramientas", ic:"🔧", subs:["Manuales","Eléctricas","Laboratorio","Medición"]}
+];
+const TIPOS = {
+  venta:{n:"Venta", btn:"Me interesa", ic:"🏷️"},
+  trueque:{n:"Trueque", btn:"Proponer trueque", ic:"🔄"},
+  donacion:{n:"Donación", btn:"Solicitar donación", ic:"🎁"},
+  alquiler:{n:"Alquiler", btn:"Alquilar", ic:"⏳"}
+};
+const ESTADOS = ["Nuevo","Como nuevo","Buen estado","Con detalles"];
+const UNIS = ["UPDS","UMSA","UCB","EMI","UPEA","Univalle","UPB","UNIFRANZ"];
+const MATERIALES = ["Papel","Residuos tecnológicos","Madera","Plástico","Metal","Vidrio"];
+const COMISION = 0.15;           // 15 % por alquiler (guía 3.5 e informe 17.1)
+const CRED_DON_TRUEQUE = 20;      // guía 3.6
+const CRED_RECICLAJE = 100;       // guía 3.7
+const LIMITE_GRATIS = 5;          // guía 3.9
+const PRECIO_PRO = 15;            // informe final, etapa 3 (la guía dice Bs 10)
+const PRECIO_DESTACADO = 5;       // Bs 5 por 7 días
+
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const uid = p => p + Math.random().toString(36).slice(2, 9);
+const now = () => Date.now();
+const DIA = 86400000;
+const bs = n => "Bs " + Number(n).toLocaleString("es-BO", {minimumFractionDigits: Number(n)%1 ? 2 : 0, maximumFractionDigits: 2});
+const fecha = t => new Date(t).toLocaleString("es-BO", {day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit"});
+const hoy = t => new Date(t).toISOString().slice(0,10);
+
+/* ---------------- datos de ejemplo ---------------- */
+function semilla(){
+  const t = now();
+  return {
+    v:1, rol:"usuario",
+    me:{registrado:false, verificado:false, tutorial:false, nombre:"", universidad:"UPDS", carrera:"", carnet:"", pro:false},
+    users:{
+      u1:{nombre:"Tú", universidad:"UPDS", creditos:60, ratings:[], objetos:0, kg:0},
+      u2:{nombre:"Camila Quispe", universidad:"UMSA", creditos:180, ratings:[5,5,4], objetos:4, kg:6.5},
+      u3:{nombre:"Diego Mamani", universidad:"UCB", creditos:90, ratings:[4,5], objetos:2, kg:3},
+      u4:{nombre:"Valeria Choque", universidad:"UPDS", creditos:240, ratings:[5,5,5,4], objetos:6, kg:9.2},
+      u5:{nombre:"Andrés Flores", universidad:"EMI", creditos:40, ratings:[4], objetos:1, kg:1.2}
+    },
+    posts:[
+      P("p1","u3","academicos","Calculadoras","Calculadora científica fx-991LA","Funciona perfecto, ideal para cálculo y física. Incluye tapa.","Como nuevo","alquiler",{precio:30,periodo:"semana"},t-3*DIA,"🧮",true),
+      P("p2","u2","personales","Hogar y cuarto","Lámpara de escritorio LED","Luz cálida y fría, cable USB. Me mudé y ya no la uso.","Buen estado","donacion",{},t-2*DIA,"💡",true),
+      P("p3","u4","personales","Hogar y cuarto","Escritorio de madera compacto","100 × 50 cm, con un cajón. Hay que recogerlo en Sopocachi.","Buen estado","venta",{precio:300},t-DIA,"🪑"),
+      P("p4","u5","creativos","Arte y dibujo","Set de marcadores para arquitectura","24 colores, algunos con poca tinta.","Con detalles","trueque",{busca:"Escalímetro o regla T"},t-5*DIA,"🖍️"),
+      P("p5","u2","tecnologicos","Cargadores","Cargador de laptop 65 W USB-C","Compatible con varias marcas. Sin uso.","Nuevo","venta",{precio:120},t-6*3600e3,"🔌"),
+      P("p6","u4","academicos","Libros","Libro: Psicología del desarrollo (Papalia)","Edición 13, con algunas notas en lápiz.","Buen estado","donacion",{},t-4*DIA,"📘"),
+      P("p7","u3","herramientas","Medición","Escalímetro triangular","Plástico rígido, escalas completas.","Como nuevo","trueque",{busca:"Marcadores o lápices de colores"},t-7*DIA,"📐"),
+      P("p8","u5","tecnologicos","Accesorios","Proyector portátil para exposiciones","Ideal para defensas y trabajos en grupo.","Buen estado","alquiler",{precio:20,periodo:"día"},t-8*DIA,"📽️")
+    ],
+    chats:[],
+    centros:[
+      {id:"c1", nombre:"Punto Físico RE-CIRCULA – Campus UPDS (demo)", direccion:"Dirección de ejemplo, La Paz", horario:"Lun a vie, 9:00 a 18:00", materiales:["Papel","Plástico","Residuos tecnológicos"]},
+      {id:"c2", nombre:"Centro de acopio Zona Sur (ejemplo)", direccion:"Dirección de ejemplo, Zona Sur", horario:"Lun a sáb, 8:00 a 16:00", materiales:["Plástico","Metal","Vidrio"]},
+      {id:"c3", nombre:"Centro de acopio Miraflores (ejemplo)", direccion:"Dirección de ejemplo, Miraflores", horario:"Mar a sáb, 9:00 a 17:00", materiales:["Papel","Madera"]},
+      {id:"c4", nombre:"Acopio de residuos electrónicos (ejemplo)", direccion:"Dirección de ejemplo, Centro", horario:"Lun a vie, 10:00 a 17:00", materiales:["Residuos tecnológicos","Metal"]}
+    ],
+    factores:{"Papel":1,"Residuos tecnológicos":1,"Madera":1,"Plástico":1,"Metal":1,"Vidrio":1, "objeto":1.5},
+    entregas:[],
+    aliados:[{id:"a1",nombre:"Café del Campus (ejemplo)"},{id:"a2",nombre:"Zapatería Andina (ejemplo)"},{id:"a3",nombre:"Cine Universitario (ejemplo)"},{id:"a4",nombre:"Librería Saber (ejemplo)"}],
+    recompensas:[
+      {id:"r1", aliado:"a1", nombre:"Un café", costo:50, ic:"☕"},
+      {id:"r2", aliado:"a2", nombre:"Descuento en zapatos", costo:150, ic:"👟"},
+      {id:"r3", aliado:"a3", nombre:"Entrada al cine", costo:200, ic:"🎬"},
+      {id:"r4", aliado:"a4", nombre:"10 % en útiles y libros", costo:80, ic:"📚"}
+    ],
+    canjes:[],
+    movs:[{id:"m0",user:"u1",monto:60,concepto:"Bono de bienvenida (demo)",t:t-10*DIA}],
+    notifs:[{id:"n0",user:"u1",text:"Bienvenida a RE-CIRCULA. Publica tu primer objeto y gana Créditos Verdes.",t:t-DIA,leido:false}],
+    denuncias:[]
+  };
+  function P(id,owner,cat,sub,titulo,desc,estado,tipo,extra,creado,emoji,destacado){
+    return {id,owner,cat,sub,titulo,desc,estado,tipo,precio:extra.precio||0,periodo:extra.periodo||"",busca:extra.busca||"",entrega:"punto",status:"Disponible",fotos:[],emoji,creado,destacadoHasta:destacado?creado+7*DIA:0,oculto:false};
+  }
+}
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || semilla(); } catch(e){ S = semilla(); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast("No se pudo guardar: el navegador no tiene espacio. Prueba con fotos más livianas."); } }
+
+/* ---------------- utilidades de dominio ---------------- */
+const U = id => S.users[id];
+const rating = id => { const r = U(id).ratings; return r.length ? (r.reduce((a,b)=>a+b,0)/r.length) : 0; };
+const starsTxt = v => v ? "★".repeat(Math.round(v)) + "☆".repeat(5-Math.round(v)) : "Sin calificaciones";
+const cat = id => CATS.find(c=>c.id===id);
+const post = id => S.posts.find(p=>p.id===id);
+const precioTxt = p => p.tipo==="venta" ? bs(p.precio) : p.tipo==="donacion" ? "Gratis · Donación" : p.tipo==="trueque" ? "Trueque" : `Alquiler: ${bs(p.precio)} por ${p.periodo}`;
+const destacado = p => p.destacadoHasta > now();
+const activas = id => S.posts.filter(p=>p.owner===id && !p.oculto && p.status!=="Entregado").length;
+function credit(user, monto, concepto){
+  U(user).creditos += monto;
+  S.movs.unshift({id:uid("m"), user, monto, concepto, t:now()});
+  notify(user, (monto>0?"+":"") + monto + " Créditos Verdes: " + concepto);
+}
+function notify(user, text){ S.notifs.unshift({id:uid("n"), user, text, t:now(), leido:false}); }
+function thumb(p, big){
+  if (p.fotos && p.fotos.length) return `<img src="${p.fotos[0]}" alt="">`;
+  return `<span aria-hidden="true">${p.emoji || cat(p.cat).ic}</span>`;
+}
+function tagHTML(t){ return `<span class="tag t-${t}">${TIPOS[t].n}</span>`; }
+
+/* ---------------- enrutado ---------------- */
+let R = {v:"inicio"};
+let filtros = {q:"", cat:"", tipo:"", min:"", max:"", estado:"", uni:""};
+let pub = null; // borrador de publicación
+function go(v, extra){ R = Object.assign({v}, extra||{}); render(); window.scrollTo(0,0); }
+
+/* ---------------- íconos ---------------- */
+const I = {
+  logo:`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#fff"/><path d="M20 34a12 12 0 0 1 20-9l-4 1 8 6 1-10-3 2A16 16 0 0 0 16 34z" fill="#1C3D84"/><path d="M44 30a12 12 0 0 1-20 9l4-1-8-6-1 10 3-2a16 16 0 0 0 26-10z" fill="#00833B"/></svg>`,
+  chat:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>`,
+  bell:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>`,
+  home:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>`,
+  search:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>`,
+  plus:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>`,
+  recycle:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 19H4l3-5M17 19h3l-3-5M12 4l-2 3.5M12 4l2 3.5M9 19h6M6.5 13.5L10 7.5M17.5 13.5L14 7.5"/></svg>`,
+  user:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>`,
+  leaf:`🌿`,
+  g:`<svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-4z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C41 35.2 44 30 44 24c0-1.3-.1-2.7-.4-4z"/></svg>`
+};
+
+/* ---------------- render principal ---------------- */
+function render(){
+  const app = $("#app");
+  if (S.rol === "usuario" && !S.me.registrado){ app.innerHTML = roleBar() + ingreso(); bind(); return; }
+  let body = "";
+  if (S.rol === "centro") body = vistaCentro();
+  else if (S.rol === "admin") body = vistaAdmin();
+  else body = ({
+    inicio:vInicio, buscar:vBuscar, publicar:vPublicar, reciclar:vReciclar, perfil:vPerfil,
+    detalle:vDetalle, chat:vChat, chats:vChats, creditos:vCreditos, notifs:vNotifs
+  }[R.v] || vInicio)();
+  app.innerHTML = roleBar() + topBar() + `<main>${body}<p class="foot">Prototipo académico · Emprendedurismo UPDS · Datos de demostración guardados solo en este navegador</p></main>` + (S.rol==="usuario" ? bottomNav() : "");
+  bind();
+}
+function roleBar(){
+  const b = (r,t)=>`<button data-rol="${r}" class="${S.rol===r?"on":""}">${t}</button>`;
+  return `<div class="rolebar"><span class="lbl">Ver como:</span>${b("usuario","🎓 Estudiante")}${b("centro","📷 Centro / Aliado")}${b("admin","🛡️ Administrador")}<span class="save">💾 Guardado local</span></div>`;
+}
+function topBar(){
+  const unread = S.notifs.filter(n=>n.user===ME && !n.leido).length;
+  const sub = S.rol==="centro" ? " · Centro / Aliado" : S.rol==="admin" ? " · Panel" : "";
+  const right = S.rol==="usuario" ? `
+      <button class="iconbtn" data-go="notifs" aria-label="Notificaciones">${I.bell}${unread?`<span class="badge">${unread}</span>`:""}</button>
+      <button class="iconbtn" data-go="chats" aria-label="Mensajes">${I.chat}</button>
+      <button class="creditpill" data-go="creditos" aria-label="Créditos Verdes">🌿 ${U(ME).creditos}</button>` : "";
+  return `<header class="topbar"><div class="brand">${I.logo}<span>RE-CIRCULA<span style="font-weight:400;font-size:13px">${sub}</span></span></div><span class="sp"></span>${right}</header>`;
+}
+function bottomNav(){
+  const tab = (v,ic,t,cls="") => `<button data-go="${v}" class="${cls} ${R.v===v?"on":""}">${cls==="plus"?`<span class="c">${ic}</span>`:ic}<span>${t}</span></button>`;
+  return `<nav class="bottomnav">${tab("inicio",I.home,"Inicio")}${tab("buscar",I.search,"Buscar")}${tab("publicar",I.plus,"Publicar","plus")}${tab("reciclar",I.recycle,"Reciclar")}${tab("perfil",I.user,"Perfil")}</nav>`;
+}
+
+/* ---------------- 3.1 Ingreso ---------------- */
+function ingreso(){
+  const m = S.me;
+  if (R.paso === "registro"){
+    return `<main><div class="card">
+      <h3 style="color:var(--azul);font-size:18px">Completa tu perfil</h3>
+      <p class="muted small">Solo la primera vez. Con tu carnet validado recibes la insignia “Verificado”.</p>
+      <label class="f" for="rNom">Nombre completo</label><input class="in" id="rNom" value="${esc(m.nombre)}" autocomplete="name">
+      <label class="f" for="rUni">Universidad</label><select class="in" id="rUni">${UNIS.map(u=>`<option ${u===m.universidad?"selected":""}>${u}</option>`).join("")}</select>
+      <label class="f" for="rCar">Carrera</label><input class="in" id="rCar" value="${esc(m.carrera)}" placeholder="Ej. Psicología">
+      <label class="f" for="rCi">Carnet universitario (número o foto)</label><input class="in" id="rCi" value="${esc(m.carnet)}" placeholder="Ej. 2024-01234">
+      <input type="file" id="rCiFoto" accept="image/*" class="small" style="margin-top:6px">
+      <label class="row small" style="margin-top:14px;align-items:flex-start"><input type="checkbox" id="rTerm"> <span>Acepto los términos de uso y la política de protección de datos de RE-CIRCULA (texto de ejemplo del prototipo).</span></label>
+      <h3 style="margin-top:16px">¿Cómo funcionan los Créditos Verdes?</h3>
+      <div class="tut">
+        <div><b>🎁</b><span>Ganas <strong>${CRED_DON_TRUEQUE}</strong> créditos cada vez que <strong>entregas</strong> un objeto en donación o trueque.</span></div>
+        <div><b>♻️</b><span>Ganas <strong>${CRED_RECICLAJE}</strong> créditos al llevar residuos a un centro de acopio, cuando el encargado confirma.</span></div>
+        <div><b>☕</b><span>Los canjeas en negocios aliados con un QR de uso único, válido por 24 horas. No se convierten en dinero ni pagan alquileres.</span></div>
+      </div>
+      <button class="btn block verde" id="rOk" style="margin-top:8px">Entrar a RE-CIRCULA</button>
+    </div></main>`;
+  }
+  return `<div class="welcome">
+    <div class="logo">${I.logo}</div>
+    <h1>RE-CIRCULA</h1>
+    <p style="font-size:16px;margin:4px 0 0">Lo que ya no usas, a alguien le sirve.</p>
+    <p class="small">Vende, intercambia, dona, alquila o recicla entre universitarios de La Paz y gana Créditos Verdes.</p>
+    <button class="gbtn" id="gLogin">${I.g} Continuar con Google</button>
+    <p class="small" style="opacity:.8;margin-top:10px">Recomendado: tu correo institucional. En este prototipo el ingreso es simulado.</p>
+  </div>`;
+}
+
+/* ---------------- 3.2 Inicio ---------------- */
+function vInicio(){
+  const me = U(ME);
+  const vis = S.posts.filter(p=>!p.oculto && p.status!=="Entregado").sort((a,b)=>(destacado(b)-destacado(a))||(b.creado-a.creado));
+  return `
+  <form class="search" id="homeSearch"><input id="hq" placeholder="Buscar escritorio, lámpara, calculadora..." aria-label="Buscar"><button aria-label="Buscar">${I.search}</button></form>
+  <div class="impact">
+    <div class="who">${esc(S.me.nombre)} · ${esc(S.me.universidad)} · ${S.me.verificado?"Verificado ✓":"Sin verificar"}</div>
+    <div class="row"><div class="ttl" style="flex:1">Tu impacto en La Paz</div><button class="btn verde" data-go="creditos" style="padding:7px 12px">Canjear</button></div>
+    <div class="stats">
+      <div class="stat"><b>${me.objetos}</b><span>Objetos reutilizados</span></div>
+      <div class="stat"><b>${fmtKg(me.kg)}</b><span>Residuos evitados</span></div>
+      <div class="stat"><b>${me.creditos}</b><span>Créditos Verdes</span></div>
+    </div>
+  </div>
+  ${!S.me.verificado ? `<div class="note warn">Tu carnet está en revisión. Mientras tanto puedes navegar, pero no publicar ni contactar. <button class="link" id="simVerif">Simular validación del carnet</button></div>` : ""}
+  <div class="cats">${CATS.map(c=>`<button class="cat" data-cat="${c.id}"><span class="ic">${c.ic}</span>${c.n}</button>`).join("")}</div>
+  <div class="row" style="justify-content:space-between"><h2>Publicaciones recientes</h2><button class="link small" data-go="buscar">Ver todas (${vis.length})</button></div>
+  <div class="grid">${vis.slice(0,8).map(cardHTML).join("")}</div>`;
+}
+const fmtKg = k => (Math.round(k*10)/10).toString().replace(".",",") + " kg";
+function cardHTML(p){
+  return `<button class="post" data-post="${p.id}">
+    <div class="ph">${thumb(p)}${tagHTML(p.tipo)}${destacado(p)?`<span class="star">★ Destacado</span>`:""}${p.status!=="Disponible"?`<span class="st">${p.status}</span>`:""}</div>
+    <div class="bd"><div class="t">${esc(p.titulo)}</div><div class="p c-${p.tipo}">${precioTxt(p)}</div>
+    <div class="m"><span class="uni">${esc(U(p.owner).universidad)}</span><span>${esc(p.estado)}</span></div></div>
+  </button>`;
+}
+
+/* ---------------- 3.4 Buscar ---------------- */
+function vBuscar(){
+  const f = filtros;
+  const q = f.q.trim().toLowerCase();
+  const res = S.posts.filter(p=>!p.oculto && p.status!=="Entregado")
+    .filter(p=>!q || (p.titulo+" "+p.desc+" "+p.sub).toLowerCase().includes(q))
+    .filter(p=>!f.cat || p.cat===f.cat).filter(p=>!f.tipo || p.tipo===f.tipo)
+    .filter(p=>!f.estado || p.estado===f.estado).filter(p=>!f.uni || U(p.owner).universidad===f.uni)
+    .filter(p=>f.min==="" || (p.precio||0) >= +f.min).filter(p=>f.max==="" || (p.precio||0) <= +f.max)
+    .sort((a,b)=>(destacado(b)-destacado(a))||(b.creado-a.creado));
+  const sel = (id,lbl,opts,val) => `<select class="in" id="${id}" aria-label="${lbl}"><option value="">${lbl}</option>${opts.map(o=>`<option value="${esc(o[0])}" ${o[0]===val?"selected":""}>${esc(o[1])}</option>`).join("")}</select>`;
+  return `
+  <form class="search" id="fSearch"><input id="fq" value="${esc(f.q)}" placeholder="Ej. escritorio, almohada" aria-label="Buscar"><button aria-label="Buscar">${I.search}</button></form>
+  <div class="card" style="margin-top:10px;padding:10px">
+    <div class="split" style="margin-top:0">
+      ${sel("fCat","Categoría",CATS.map(c=>[c.id,c.n]),f.cat)}
+      ${sel("fTipo","Tipo de operación",Object.entries(TIPOS).map(([k,v])=>[k,v.n]),f.tipo)}
+      ${sel("fEst","Estado",ESTADOS.map(e=>[e,e]),f.estado)}
+      ${sel("fUni","Universidad",UNIS.map(u=>[u,u]),f.uni)}
+      <input class="in" id="fMin" type="number" min="0" placeholder="Precio mín. (Bs)" value="${esc(f.min)}">
+      <input class="in" id="fMax" type="number" min="0" placeholder="Precio máx. (Bs)" value="${esc(f.max)}">
+    </div>
+    <div class="row" style="margin-top:8px;justify-content:space-between"><span class="small muted">${res.length} resultado(s)</span><button class="link small" id="fClear">Limpiar filtros</button></div>
+  </div>
+  <div class="list" style="margin-top:12px">${res.length ? res.map(p=>`
+    <button class="item" data-post="${p.id}"><div class="th">${thumb(p)}</div>
+      <div style="flex:1;min-width:0"><div class="row" style="gap:6px">${tagHTML(p.tipo)}${destacado(p)?`<span class="small" style="color:var(--rojo);font-weight:700">★</span>`:""}</div>
+      <div style="font-weight:600;margin-top:3px">${esc(p.titulo)}</div>
+      <div class="small c-${p.tipo}" style="font-weight:700">${precioTxt(p)}</div>
+      <div class="small muted">${esc(U(p.owner).nombre)} · <span class="stars">${rating(p.owner)?"★ "+rating(p.owner).toFixed(1):"nuevo"}</span> · ${esc(U(p.owner).universidad)}</div></div>
+    </button>`).join("") : `<div class="empty">No hay publicaciones con esos filtros.</div>`}</div>`;
+}
+
+/* ---------------- 3.5 Detalle ---------------- */
+function vDetalle(){
+  const p = post(R.id); if(!p) return `<div class="empty">Publicación no encontrada.</div>`;
+  const o = U(p.owner), mine = p.owner===ME;
+  const fotos = p.fotos.length ? p.fotos.map(f=>`<div><img src="${f}" alt=""></div>`).join("") : `<div>${p.emoji||cat(p.cat).ic}</div>`;
+  let precio = `<div class="c-${p.tipo}" style="font-size:20px;font-weight:800;margin:4px 0">${precioTxt(p)}</div>`;
+  if (p.tipo==="alquiler"){
+    const com = p.precio*COMISION;
+    precio += `<div class="split"><div>Para la plataforma (15 %)<b>${bs(com)}</b></div><div>Para el dueño<b>${bs(p.precio-com)}</b></div></div>
+    <p class="small muted">Los Créditos Verdes no pagan alquileres. El pago se acuerda por chat.</p>`;
+  }
+  if (p.tipo==="trueque" && p.busca) precio += `<p class="small"><strong>Busca a cambio:</strong> ${esc(p.busca)}</p>`;
+  const myChat = S.chats.find(c=>c.post===p.id && (c.buyer===ME || c.owner===ME) && !mine);
+  let accion;
+  if (mine){
+    const chats = S.chats.filter(c=>c.post===p.id);
+    accion = `<div class="note info">Esta es tu publicación · Estado: <strong>${p.status}</strong></div>
+      ${chats.map(c=>`<button class="btn sec block" style="margin-bottom:6px" data-chat="${c.id}">Chat con ${esc(U(c.buyer).nombre)}</button>`).join("")}
+      ${p.status==="Disponible"?`<button class="btn ghost block" id="simInteres">Simular que alguien se interesa</button>`:""}
+      ${!destacado(p)?`<button class="btn sec block" style="margin-top:6px" id="destacar">Destacar 7 días (${bs(PRECIO_DESTACADO)}, simulado)</button>`:`<p class="small muted">Destacada hasta ${fecha(p.destacadoHasta)}</p>`}
+      ${p.status==="Disponible"?`<button class="btn ghost block" style="margin-top:6px;color:var(--rojo);border-color:var(--rojo)" id="retirar">Retirar publicación</button>`:""}`;
+  } else if (p.status!=="Disponible" && !myChat){
+    accion = `<div class="note warn">Este objeto ya está ${p.status.toLowerCase()}.</div>`;
+  } else {
+    accion = myChat ? `<button class="btn block" data-chat="${myChat.id}">Ir al chat</button>` :
+      `<button class="btn block ${p.tipo==="donacion"?"verde":""}" id="interes" ${S.me.verificado?"":"disabled"}>${TIPOS[p.tipo].btn}</button>
+       ${S.me.verificado?"":`<p class="small muted">Necesitas la insignia “Verificado” para contactar.</p>`}`;
+  }
+  return `<button class="back" data-back>← Volver</button>
+  <div class="gallery">${fotos}</div>
+  <div class="card" style="margin-top:10px">
+    <div class="row" style="gap:6px">${tagHTML(p.tipo)}<span class="chip" style="margin:0;padding:3px 9px;font-size:12px">${p.status}</span>${destacado(p)?`<span class="small" style="color:var(--rojo);font-weight:700">★ Destacado</span>`:""}</div>
+    <h3 style="font-size:19px;margin-top:8px">${esc(p.titulo)}</h3>
+    ${precio}
+    <dl class="kv" style="margin:10px 0"><dt>Estado</dt><dd>${esc(p.estado)}</dd><dt>Categoría</dt><dd>${cat(p.cat).n} › ${esc(p.sub)}</dd><dt>Entrega</dt><dd>${p.entrega==="punto"?"Punto Físico del campus":"Se acuerda por chat"}</dd><dt>Publicado</dt><dd>${fecha(p.creado)}</dd></dl>
+    <p style="white-space:pre-line">${esc(p.desc)}</p>
+  </div>
+  <div class="card" style="margin-top:10px">
+    <div class="row"><div class="th" style="width:44px;height:44px;border-radius:50%;background:var(--azul);color:#fff;display:grid;place-items:center;font-weight:700">${esc(o.nombre[0])}</div>
+    <div style="flex:1"><div style="font-weight:700">${esc(o.nombre)} ${mine && !S.me.verificado ? "" : `<span class="verif">✓ Verificado</span>`}</div>
+    <div class="small muted">${esc(o.universidad)} · <span class="stars">${starsTxt(rating(p.owner))}</span> ${o.ratings.length?`(${o.ratings.length})`:""}</div></div></div>
+  </div>
+  <div style="margin-top:12px">${accion}</div>
+  ${!mine?`<button class="link small" style="color:var(--rojo);margin-top:12px" id="denunciar">⚑ Denunciar publicación</button>`:""}`;
+}
+
+/* ---------------- chat, entrega y calificación (3.5 y 3.6) ---------------- */
+function vChats(){
+  const mine = S.chats.filter(c=>c.buyer===ME || c.owner===ME).sort((a,b)=>last(b)-last(a));
+  return `<button class="back" data-back>← Volver</button><h2 style="margin-top:4px">Mensajes</h2>
+  <div class="list">${mine.length?mine.map(c=>{const p=post(c.post);const otro=U(c.buyer===ME?c.owner:c.buyer);const m=c.msgs[c.msgs.length-1];
+    return `<button class="item" data-chat="${c.id}"><div class="th">${thumb(p)}</div><div style="flex:1;min-width:0"><div style="font-weight:600">${esc(otro.nombre)}</div><div class="small muted">${esc(p.titulo)}</div><div class="small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m?m.text:"")}</div></div></button>`;}).join(""):`<div class="empty">Todavía no tienes conversaciones.</div>`}</div>`;
+  function last(c){ return c.msgs.length? c.msgs[c.msgs.length-1].t : 0; }
+}
+function giverOf(c){ // quien entrega el objeto
+  const p = post(c.post);
+  return p.owner; // en venta, donación y alquiler entrega el dueño
+}
+function vChat(){
+  const c = S.chats.find(x=>x.id===R.id); if(!c) return `<div class="empty">Chat no encontrado.</div>`;
+  const p = post(c.post), soyDueno = c.owner===ME, otroId = soyDueno?c.buyer:c.owner, otro = U(otroId);
+  const msgs = c.msgs.map(m=>`<div class="msg ${m.from===ME?"me":m.from==="sys"?"sys":""}">${esc(m.text)}${m.foto?`<img src="${m.foto}" alt="">`:""}</div>`).join("");
+  let panel = "";
+  if (!c.acuerdo){
+    panel = `<button class="btn sec block" id="acordar">📍 Acordar entrega</button>`;
+  } else if (!c.tx.done){
+    panel = `<div class="card" style="text-align:center">
+      <h3>Entrega acordada</h3>
+      <p class="small muted">${esc(c.acuerdo.lugar)} · ${esc(c.acuerdo.hora)}</p>
+      <canvas class="qr" id="qrTx" width="29" height="29" style="width:150px;height:150px"></canvas>
+      <p class="small muted">Código de transacción: <strong>${c.tx.code}</strong><br>QR simulado para el prototipo</p>
+      <div class="split">
+        <div>${soyDueno?"Tú":esc(U(c.owner).nombre)} (entrega)<b>${c.tx.okOwner?"✓ Escaneado":"Pendiente"}</b></div>
+        <div>${soyDueno?esc(U(c.buyer).nombre):"Tú"} (recibe)<b>${c.tx.okBuyer?"✓ Escaneado":"Pendiente"}</b></div>
+      </div>
+      <button class="btn verde block" style="margin-top:10px" id="scanYo" ${((soyDueno&&c.tx.okOwner)||(!soyDueno&&c.tx.okBuyer))?"disabled":""}>📷 Escanear QR (yo)</button>
+      <button class="btn ghost block" style="margin-top:6px" id="scanOtro" ${((soyDueno&&c.tx.okBuyer)||(!soyDueno&&c.tx.okOwner))?"disabled":""}>Simular escaneo de ${esc(otro.nombre)}</button>
+    </div>`;
+  } else if (!c.rated){
+    panel = `<div class="card"><h3>¿Cómo te fue con ${esc(otro.nombre)}?</h3>
+      <div class="row" id="rateStars" style="font-size:30px;gap:4px">${[1,2,3,4,5].map(n=>`<button class="link" data-rate="${n}" style="font-size:30px;color:#E2A300">☆</button>`).join("")}</div>
+      <textarea class="in" id="rateTxt" placeholder="Comentario (opcional)" style="margin-top:8px;min-height:60px"></textarea>
+      <button class="btn block" style="margin-top:8px" id="rateOk" disabled>Enviar calificación</button></div>`;
+  } else {
+    panel = `<div class="note ok">Operación completada y calificada. ¡Gracias por hacer circular!</div>`;
+  }
+  return `<button class="back" data-back>← Volver</button>
+  <div class="card" style="padding:10px;margin-bottom:10px"><div class="row"><div class="th" style="width:46px;height:46px;border-radius:10px;background:var(--azul-claro);display:grid;place-items:center;font-size:24px;overflow:hidden">${thumb(p)}</div>
+  <div style="flex:1"><div style="font-weight:700">${esc(otro.nombre)}</div><div class="small muted">${esc(p.titulo)} · ${precioTxt(p)}</div></div>${tagHTML(p.tipo)}</div></div>
+  <div class="chatbox" id="chatbox">${msgs}</div>
+  ${!c.tx.done?`<form class="search" id="msgForm" style="margin-top:8px"><input id="msgTxt" placeholder="Escribe un mensaje" autocomplete="off"><label class="btn sec" style="padding:10px 12px;margin:0;cursor:pointer" title="Enviar foto">📷<input type="file" id="msgFoto" accept="image/*" hidden></label><button aria-label="Enviar">➤</button></form>`:""}
+  <div style="margin-top:12px">${panel}</div>`;
+}
+function abrirChat(p){
+  if (!S.me.verificado){ toast("Primero necesitas la insignia “Verificado”."); return; }
+  const c = {id:uid("c"), post:p.id, owner:p.owner, buyer:ME, msgs:[], acuerdo:null, tx:{code:"RC-"+Math.random().toString(36).slice(2,8).toUpperCase(), okOwner:false, okBuyer:false, done:false}, rated:false};
+  const saludo = {venta:"Hola, me interesa tu publicación. ¿Sigue disponible?", trueque:"Hola, te propongo un trueque. ¿Qué te parece?", donacion:"Hola, ¿podrías donármelo? Me serviría mucho.", alquiler:"Hola, quisiera alquilarlo. ¿Qué días está libre?"}[p.tipo];
+  c.msgs.push({from:ME, text:saludo, t:now()});
+  c.msgs.push({from:p.owner, text:"¡Hola! Sí, está disponible. Coordinemos la entrega.", t:now()+1});
+  if (p.status==="Disponible") p.status = "Reservado";
+  notify(ME, "Reservaste: " + p.titulo);
+  S.chats.push(c); save(); go("chat",{id:c.id});
+}
+function completar(c){
+  const p = post(c.post);
+  c.tx.done = true; p.status = "Entregado";
+  c.msgs.push({from:"sys", text:"✓ Entrega confirmada por ambas partes. Estado: Entregado.", t:now()});
+  const giver = giverOf(c), receiver = giver===c.owner? c.buyer : c.owner;
+  const kg = S.factores.objeto || 1.5;
+  U(giver).objetos += 1; U(giver).kg += kg;
+  if (p.tipo==="donacion"){
+    credit(giver, CRED_DON_TRUEQUE, "Donaste: " + p.titulo);
+    c.msgs.push({from:"sys", text:`${giver===ME?"Ganaste":U(giver).nombre+" ganó"} ${CRED_DON_TRUEQUE} Créditos Verdes por donar. Quien entrega gana los créditos.`, t:now()});
+  } else if (p.tipo==="trueque"){
+    // en un trueque ambas personas entregan un objeto
+    credit(c.owner, CRED_DON_TRUEQUE, "Trueque completado: " + p.titulo);
+    credit(c.buyer, CRED_DON_TRUEQUE, "Trueque completado: " + p.titulo);
+    U(receiver).objetos += 1; U(receiver).kg += kg;
+    c.msgs.push({from:"sys", text:`Trueque completado: cada parte entregó un objeto y ganó ${CRED_DON_TRUEQUE} Créditos Verdes.`, t:now()});
+  } else if (p.tipo==="alquiler"){
+    c.msgs.push({from:"sys", text:`Alquiler registrado. Comisión de la plataforma (15 %): ${bs(p.precio*COMISION)}. Recuerda devolver el objeto en el plazo acordado.`, t:now()});
+  }
+  if (giver===ME || p.tipo==="trueque") toast(`Evitaste ${fmtKg(kg)} de residuos en Bolivia 🌎`);
+  notify(c.owner===ME?c.owner:c.buyer, "Operación completada: " + p.titulo);
+  save(); render();
+}
+function dibujarQR(canvas, texto){
+  if(!canvas) return;
+  const n = 29, ctx = canvas.getContext("2d");
+  let h = 2166136261; const rnd = () => { h ^= h<<13; h ^= h>>>17; h ^= h<<5; return (h>>>0)/4294967296; };
+  for (const ch of texto){ h = Math.imul(h ^ ch.charCodeAt(0), 16777619); }
+  ctx.fillStyle="#fff"; ctx.fillRect(0,0,n,n); ctx.fillStyle="#1C3D84";
+  for(let y=0;y<n;y++) for(let x=0;x<n;x++) if(rnd()>.5) ctx.fillRect(x,y,1,1);
+  const finder=(fx,fy)=>{ctx.fillStyle="#fff";ctx.fillRect(fx-1,fy-1,9,9);ctx.fillStyle="#1C3D84";ctx.fillRect(fx,fy,7,7);ctx.fillStyle="#fff";ctx.fillRect(fx+1,fy+1,5,5);ctx.fillStyle="#1C3D84";ctx.fillRect(fx+2,fy+2,3,3);};
+  finder(0,0); finder(n-7,0); finder(0,n-7);
+}
+
+/* ---------------- 3.3 Publicar ---------------- */
+function nuevoBorrador(){ return {paso:1, cat:"", sub:"", fotos:[], titulo:"", desc:"", estado:"", tipo:"", precio:"", periodo:"día", busca:"", material:"", entrega:"punto"}; }
+function vPublicar(){
+  if (!S.me.verificado) return `<div class="card"><h3>Necesitas estar verificado</h3><p class="muted">Cuando tu carnet universitario esté validado podrás publicar. Sin verificar solo puedes navegar.</p><button class="btn verde block" id="simVerif">Simular validación del carnet</button></div>`;
+  if (!S.me.pro && activas(ME) >= LIMITE_GRATIS) return `<div class="card"><h3>Llegaste a ${LIMITE_GRATIS} publicaciones activas</h3><p class="muted">El plan gratuito permite ${LIMITE_GRATIS} publicaciones activas. Con la Membresía Pro publicas sin límite.</p><button class="btn block" data-go="perfil">Ver Membresía Pro</button></div>`;
+  if (!pub) pub = nuevoBorrador();
+  const d = pub, nombres = ["Categoría","Fotos","Detalles","Qué hacer","Entrega"];
+  let body = "";
+  if (d.paso===1){
+    body = `<h3>¿Qué tipo de objeto es?</h3>
+      <div class="cats" style="margin-top:6px">${CATS.map(c=>`<button class="cat ${d.cat===c.id?"on":""}" data-pcat="${c.id}"><span class="ic">${c.ic}</span>${c.n}</button>`).join("")}</div>
+      ${d.cat?`<label class="f">Subcategoría</label><div>${cat(d.cat).subs.map(s=>`<button class="chip ${d.sub===s?"on":""}" data-psub="${esc(s)}">${esc(s)}</button>`).join("")}</div>`:""}`;
+  } else if (d.paso===2){
+    body = `<h3>Sube de 1 a 5 fotos</h3><p class="small muted">Las fotos son obligatorias: muestran el estado real del objeto.</p>
+      <div class="photos">${[0,1,2,3,4].map(i=>d.fotos[i]?`<div class="slot"><img src="${d.fotos[i]}" alt=""><button data-delfoto="${i}" aria-label="Quitar foto">×</button></div>`:`<label class="slot" style="cursor:pointer">+<input type="file" accept="image/*" data-addfoto hidden ${i>d.fotos.length?"disabled":""}></label>`).join("")}</div>`;
+  } else if (d.paso===3){
+    body = `<h3>Cuéntanos del objeto</h3>
+      <label class="f" for="pTit">Título</label><input class="in" id="pTit" maxlength="60" value="${esc(d.titulo)}" placeholder="Ej. Calculadora científica fx-991">
+      <label class="f" for="pDesc">Descripción del estado</label><textarea class="in" id="pDesc" maxlength="400" placeholder="Detalles, uso, si le falta algo...">${esc(d.desc)}</textarea>
+      <label class="f">Estado</label><div>${ESTADOS.map(e=>`<button class="chip ${d.estado===e?"on":""}" data-pest="${e}">${e}</button>`).join("")}</div>`;
+  } else if (d.paso===4){
+    const op = (k,e,t,s) => `<button class="opt ${d.tipo===k?"on":""}" data-ptipo="${k}"><span class="e">${e}</span><span><strong>${t}</strong><br><span class="small muted">${s}</span></span></button>`;
+    body = `<h3>¿Qué quieres hacer con él?</h3>
+      ${op("venta","🏷️","Vender","Pones el precio en Bs.")}
+      ${op("trueque","🔄","Trueque","Dices qué buscas a cambio. Ambos ganan ${CRED_DON_TRUEQUE} créditos.")}
+      ${op("donacion","🎁","Donar","Lo regalas y ganas ${CRED_DON_TRUEQUE} Créditos Verdes al entregarlo.")}
+      ${op("alquiler","⏳","Alquilar","Precio por día o semana. RE-CIRCULA retiene el 15 %.")}
+      ${op("acopio","♻️","Llevar a centro de acopio","Si ya no sirve: te mostramos dónde lo reciben.")}
+      ${d.tipo==="venta"?`<label class="f" for="pPre">Precio (Bs)</label><input class="in" id="pPre" type="number" min="1" value="${esc(d.precio)}">`:""}
+      ${d.tipo==="alquiler"?`<div class="split"><input class="in" id="pPre" type="number" min="1" placeholder="Precio (Bs)" value="${esc(d.precio)}"><select class="in" id="pPer"><option value="día" ${d.periodo==="día"?"selected":""}>por día</option><option value="semana" ${d.periodo==="semana"?"selected":""}>por semana</option></select></div>
+        ${d.precio?`<p class="small muted">Recibes ${bs(d.precio*(1-COMISION))}; la plataforma retiene ${bs(d.precio*COMISION)} (15 %).</p>`:""}`:""}
+      ${d.tipo==="trueque"?`<label class="f" for="pBus">¿Qué buscas a cambio?</label><input class="in" id="pBus" value="${esc(d.busca)}" placeholder="Ej. un escalímetro">`:""}
+      ${d.tipo==="acopio"?`<label class="f">Material</label><div>${MATERIALES.map(m=>`<button class="chip ${d.material===m?"on":""}" data-pmat="${m}">${m}</button>`).join("")}</div>
+        ${d.material?`<div style="margin-top:8px">${S.centros.filter(c=>c.materiales.includes(d.material)).map(centroMini).join("")||`<div class="note warn">Aún no hay centros cargados para ese material.</div>`}</div>`:""}`:""}`;
+  } else if (d.paso===5){
+    body = `<h3>¿Dónde lo entregas?</h3>
+      <button class="opt ${d.entrega==="punto"?"on":""}" data-pent="punto"><span class="e">🏫</span><span><strong>Punto Físico del campus</strong><br><span class="small muted">El equipo revisa el objeto y lo registra.</span></span></button>
+      <button class="opt ${d.entrega==="chat"?"on":""}" data-pent="chat"><span class="e">💬</span><span><strong>Acordar por chat</strong><br><span class="small muted">Fijan lugar y hora con “Acordar entrega”.</span></span></button>
+      <div class="card" style="margin-top:10px;padding:10px"><div class="row"><div class="th" style="width:56px;height:56px;border-radius:10px;overflow:hidden;background:var(--azul-claro)">${d.fotos[0]?`<img src="${d.fotos[0]}" style="width:100%;height:100%;object-fit:cover" alt="">`:""}</div>
+      <div><div style="font-weight:700">${esc(d.titulo)}</div><div class="small">${tagHTML(d.tipo)} ${esc(d.estado)}</div></div></div></div>`;
+  }
+  return `<div class="row" style="justify-content:space-between"><h2 style="margin:4px 0">Publicar</h2><span class="small muted">Paso ${d.paso} de 5</span></div>
+  <div class="progress"><i style="width:${d.paso*20}%"></i></div>
+  <div class="steps">${nombres.map((n,i)=>`<span class="${i+1===d.paso?"on":""}">${n}</span>`).join("")}</div>
+  <div class="card" style="margin-top:10px">${body}</div>
+  <div class="row" style="margin-top:12px">${d.paso>1?`<button class="btn sec" id="pBack">Atrás</button>`:""}<span style="flex:1"></span>
+  ${d.paso<5 && !(d.paso===4 && d.tipo==="acopio")?`<button class="btn" id="pNext">Siguiente</button>`:""}
+  ${d.paso===5?`<button class="btn verde" id="pPub">Publicar</button>`:""}
+  ${d.paso===4 && d.tipo==="acopio"?`<button class="btn verde" data-go="reciclar">Ir a Reciclar</button>`:""}</div>`;
+}
+function validarPaso(d){
+  if (d.paso===1 && (!d.cat||!d.sub)) return "Elige una categoría y una subcategoría.";
+  if (d.paso===2 && !d.fotos.length) return "Sube al menos una foto.";
+  if (d.paso===3){ if(!d.titulo.trim()) return "Escribe un título."; if(d.desc.trim().length<10) return "Describe el estado del objeto (mínimo 10 caracteres)."; if(!d.estado) return "Elige el estado."; }
+  if (d.paso===4){ if(!d.tipo) return "Elige qué hacer con el objeto."; if((d.tipo==="venta"||d.tipo==="alquiler") && !(+d.precio>0)) return "Pon un precio en Bs."; if(d.tipo==="trueque" && !d.busca.trim()) return "Di qué buscas a cambio."; }
+  return "";
+}
+function leerPub(){
+  const d = pub; if(!d) return;
+  const v = id => { const e=$("#"+id); return e? e.value : null; };
+  if (v("pTit")!==null) d.titulo = v("pTit");
+  if (v("pDesc")!==null) d.desc = v("pDesc");
+  if (v("pPre")!==null) d.precio = v("pPre");
+  if (v("pPer")!==null) d.periodo = v("pPer");
+  if (v("pBus")!==null) d.busca = v("pBus");
+}
+
+/* ---------------- 3.7 Reciclar ---------------- */
+let recQ = "", recMat = "";
+function centroMini(c){
+  return `<div class="card" style="margin-bottom:9px">
+    <div style="font-weight:700">${esc(c.nombre)}</div>
+    <div class="small muted">${esc(c.direccion)} · ${esc(c.horario)}</div>
+    <div style="margin-top:6px">${c.materiales.map(m=>`<span class="chip" style="padding:3px 9px;font-size:11.5px;margin:0 4px 4px 0">${esc(m)}</span>`).join("")}</div>
+    <div class="row" style="margin-top:6px"><a class="btn sec" style="text-decoration:none;padding:8px 12px;font-size:13px" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.nombre+" La Paz Bolivia")}">🧭 Cómo llegar</a>
+    <button class="btn verde" style="padding:8px 12px;font-size:13px" data-entregar="${c.id}">📷 Escanear QR del centro</button></div>
+  </div>`;
+}
+function vReciclar(){
+  const q = recQ.toLowerCase();
+  const list = S.centros.filter(c=>(!q || (c.nombre+c.direccion).toLowerCase().includes(q)) && (!recMat || c.materiales.includes(recMat)));
+  const mias = S.entregas.filter(e=>e.user===ME).slice(0,5);
+  return `<h2 style="margin-top:4px">Centros de acopio en La Paz</h2>
+  <p class="small muted">Lleva lo que ya no sirve. Ganas ${CRED_RECICLAJE} Créditos Verdes por entrega confirmada por el encargado (máximo una por centro al día).</p>
+  <form class="search" id="recForm"><input id="recQ" value="${esc(recQ)}" placeholder="Buscar centro o zona" aria-label="Buscar centro"><button aria-label="Buscar">${I.search}</button></form>
+  <div style="margin:10px 0 4px"><button class="chip ${!recMat?"on":""}" data-rmat="">Todos</button>${MATERIALES.map(m=>`<button class="chip ${recMat===m?"on":""}" data-rmat="${m}">${m}</button>`).join("")}</div>
+  ${list.map(centroMini).join("") || `<div class="empty">No hay centros con ese filtro.</div>`}
+  ${mias.length?`<h2>Mis entregas</h2><div class="card hist">${mias.map(e=>`<div><span>${esc(e.material)} · ${fmtKg(e.kg)}<br><span class="small muted">${esc(centro(e.centro).nombre)}</span></span><span class="${e.estado==="Confirmada"?"plus-c":e.estado==="Rechazada"?"minus-c":"muted"}">${e.estado}</span></div>`).join("")}</div>`:""}
+  <p class="small muted">Los centros de esta demo son ejemplos. En la versión real, el administrador carga los centros y los factores de impacto desde fuentes oficiales.</p>`;
+}
+const centro = id => S.centros.find(c=>c.id===id) || {nombre:"(centro eliminado)",materiales:[]};
+
+/* ---------------- 3.8 Créditos y canje ---------------- */
+function vCreditos(){
+  const me = U(ME), movs = S.movs.filter(m=>m.user===ME).slice(0,12);
+  const vig = S.canjes.filter(k=>k.user===ME && !k.usado && k.t+DIA>now());
+  return `<button class="back" data-back>← Volver</button>
+  <div class="impact" style="margin-top:0;background:linear-gradient(135deg,var(--verde),#006B30)">
+    <div class="who">Créditos Verdes</div><div style="font-size:34px;font-weight:800">🌿 ${me.creditos}</div>
+    <div class="small">Se ganan al entregar donaciones, trueques y residuos. No se convierten en dinero ni pagan alquileres.</div>
+  </div>
+  ${vig.length?`<h2>Mis cupones vigentes</h2>${vig.map(k=>{const r=S.recompensas.find(x=>x.id===k.rec)||{};return `<div class="card" style="text-align:center;margin-bottom:9px"><strong>${esc(r.nombre||"Recompensa")}</strong><canvas class="qr" data-qr="${k.code}" width="29" height="29" style="width:130px;height:130px"></canvas><div class="small">Código <strong>${k.code}</strong> · vence ${fecha(k.t+DIA)}</div><div class="small muted">Uso único. Muéstralo en el negocio aliado.</div></div>`;}).join("")}`:""}
+  <h2>Catálogo de recompensas</h2>
+  ${S.recompensas.map(r=>`<div class="reward"><span class="ic">${r.ic||"🎁"}</span><div><div style="font-weight:700">${esc(r.nombre)}</div><div class="small muted">${esc((S.aliados.find(a=>a.id===r.aliado)||{}).nombre||"")}</div></div>
+    <div class="cost"><div style="font-weight:800;color:var(--verde)">${r.costo}</div><button class="btn verde" style="padding:6px 12px;font-size:13px" data-canje="${r.id}" ${me.creditos<r.costo?"disabled":""}>Canjear</button></div></div>`).join("")}
+  <h2>Historial</h2>
+  <div class="card hist">${movs.map(m=>`<div><span>${esc(m.concepto)}<br><span class="small muted">${fecha(m.t)}</span></span><span class="${m.monto>0?"plus-c":"minus-c"}">${m.monto>0?"+":""}${m.monto}</span></div>`).join("")||`<div class="empty">Sin movimientos.</div>`}</div>`;
+}
+
+/* ---------------- 3.9 Perfil ---------------- */
+function vPerfil(){
+  const me = U(ME), r = rating(ME);
+  const mis = S.posts.filter(p=>p.owner===ME && !p.oculto);
+  return `<div class="card" style="text-align:center">
+    <div style="width:76px;height:76px;border-radius:50%;background:var(--azul);color:#fff;font-size:32px;font-weight:700;display:grid;place-items:center;margin:0 auto">${esc((S.me.nombre||"?")[0])}</div>
+    <h3 style="font-size:19px;margin-top:8px">${esc(S.me.nombre)}</h3>
+    <div class="small muted">${esc(S.me.universidad)}${S.me.carrera?" · "+esc(S.me.carrera):""}</div>
+    <div style="margin-top:6px">${S.me.verificado?`<span class="verif">✓ Verificado</span>`:`<span class="verif noverif">Sin verificar</span>`} ${S.me.pro?`<span class="verif" style="background:var(--azul-claro);color:var(--azul)">PRO</span>`:""}</div>
+    <div class="stars" style="margin-top:6px">${starsTxt(r)} <span class="small muted">${r?r.toFixed(1):""}</span></div>
+    <div class="stats" style="margin-top:12px"><div class="stat" style="background:var(--azul-claro);color:var(--azul)"><b>${me.objetos}</b><span>Objetos reutilizados</span></div><div class="stat" style="background:var(--verde-claro);color:var(--verde)"><b>${fmtKg(me.kg)}</b><span>Residuos evitados</span></div><div class="stat" style="background:var(--azul-claro);color:var(--azul)"><b>${me.creditos}</b><span>Créditos</span></div></div>
+  </div>
+  <h2>Mis publicaciones (${activas(ME)} activas${S.me.pro?"":" de "+LIMITE_GRATIS})</h2>
+  <div class="list">${mis.length?mis.map(p=>`<button class="item" data-post="${p.id}"><div class="th">${thumb(p)}</div><div style="flex:1"><div style="font-weight:600">${esc(p.titulo)}</div><div class="small">${tagHTML(p.tipo)} <span class="muted">${p.status}</span></div></div></button>`).join(""):`<div class="empty">Aún no publicaste nada. Toca “+” para empezar.</div>`}</div>
+  <h2>Membresía Pro</h2>
+  <div class="card">${S.me.pro?`<p><strong>Tienes Pro activo.</strong> Publicaciones ilimitadas.</p><button class="btn sec" id="proOff">Cancelar Pro (demo)</button>`:
+    `<p>Publicaciones ilimitadas por <strong>${bs(PRECIO_PRO)} al mes</strong>. El plan gratuito permite ${LIMITE_GRATIS} activas.</p><button class="btn" id="proOn">Activar Pro (simulado, sin cobro)</button>`}
+    <p class="small muted" style="margin-top:8px">Destaca una publicación por ${bs(PRECIO_DESTACADO)} durante 7 días desde su detalle.</p></div>
+  <h2>Historial de operaciones</h2>
+  <div class="card hist">${S.chats.filter(c=>(c.owner===ME||c.buyer===ME)&&c.tx.done).map(c=>{const p=post(c.post);return `<div><span>${esc(p.titulo)}<br><span class="small muted">${TIPOS[p.tipo].n} · ${c.owner===ME?"entregaste":"recibiste"}</span></span><span class="plus-c">✓</span></div>`;}).join("")||`<div class="empty">Sin operaciones completadas.</div>`}</div>
+  <h2>Ajustes</h2>
+  <div class="card"><button class="btn sec block" id="verTut">Ver tutorial de Créditos Verdes</button>
+  <button class="btn ghost block" style="margin-top:8px;color:var(--rojo);border-color:var(--rojo)" id="reset">Reiniciar la demo</button></div>`;
+}
+function vNotifs(){
+  const ns = S.notifs.filter(n=>n.user===ME);
+  ns.forEach(n=>n.leido=true); save();
+  return `<button class="back" data-back>← Volver</button><h2 style="margin-top:4px">Notificaciones</h2>
+  <div class="card hist">${ns.map(n=>`<div><span>${esc(n.text)}</span><span class="small muted" style="white-space:nowrap;margin-left:8px">${fecha(n.t)}</span></div>`).join("")||`<div class="empty">Sin notificaciones.</div>`}</div>`;
+}
+
+/* ---------------- Rol: centro de acopio o aliado ---------------- */
+function vistaCentro(){
+  const pend = S.entregas.filter(e=>e.estado==="Pendiente");
+  return `<h2 style="margin-top:4px">Entregas de residuos por confirmar</h2>
+  <p class="small muted">El encargado del centro confirma el material y la cantidad. Al confirmar, la app suma ${CRED_RECICLAJE} Créditos Verdes al estudiante.</p>
+  ${pend.length?pend.map(e=>`<div class="card" style="margin-bottom:9px"><div style="font-weight:700">${esc(U(e.user).nombre==="Tú"?S.me.nombre:U(e.user).nombre)} · ${esc(e.material)} · ${fmtKg(e.kg)}</div>
+    <div class="small muted">${esc(centro(e.centro).nombre)} · ${fecha(e.t)}</div>
+    <div class="row" style="margin-top:8px"><button class="btn verde" data-conf="${e.id}">Confirmar</button><button class="btn ghost" style="color:var(--rojo);border-color:var(--rojo)" data-rech="${e.id}">Rechazar</button></div></div>`).join(""):`<div class="card empty">No hay entregas pendientes. Registra una desde la vista de estudiante, en Reciclar.</div>`}
+  <h2>Validar cupón de un negocio aliado</h2>
+  <div class="card"><form class="search" id="valForm"><input id="valCode" placeholder="Código del cupón (ej. CV-AB12CD)" autocomplete="off"><button aria-label="Validar">✓</button></form>
+  <p class="small muted" style="margin-top:6px">Simula el escaneo del QR. Cada cupón es de uso único y vale 24 horas.</p></div>`;
+}
+
+/* ---------------- Rol: administrador ---------------- */
+let admTab = "centros";
+function vistaAdmin(){
+  const t = (k,n)=>`<button data-adm="${k}" class="${admTab===k?"on":""}">${n}</button>`;
+  let body = "";
+  if (admTab==="centros"){
+    body = `<table class="adm"><tr><th>Centro</th><th>Materiales</th><th></th></tr>${S.centros.map(c=>`<tr><td><strong>${esc(c.nombre)}</strong><br><span class="muted">${esc(c.horario)}</span></td><td>${c.materiales.map(esc).join(", ")}</td><td><button class="link" style="color:var(--rojo)" data-delc="${c.id}">Quitar</button></td></tr>`).join("")}</table>
+    <h3 style="margin-top:14px">Agregar centro</h3>
+    <input class="in" id="cNom" placeholder="Nombre"><input class="in" id="cDir" placeholder="Dirección" style="margin-top:6px"><input class="in" id="cHor" placeholder="Horario" style="margin-top:6px">
+    <div style="margin-top:6px">${MATERIALES.map(m=>`<label class="chip"><input type="checkbox" data-cmat="${m}"> ${m}</label>`).join("")}</div>
+    <button class="btn" id="cAdd">Agregar centro</button>`;
+  } else if (admTab==="recompensas"){
+    body = `<table class="adm"><tr><th>Recompensa</th><th>Aliado</th><th>Créditos</th><th></th></tr>${S.recompensas.map(r=>`<tr><td>${r.ic||"🎁"} ${esc(r.nombre)}</td><td>${esc((S.aliados.find(a=>a.id===r.aliado)||{}).nombre||"")}</td><td>${r.costo}</td><td><button class="link" style="color:var(--rojo)" data-delr="${r.id}">Quitar</button></td></tr>`).join("")}</table>
+    <h3 style="margin-top:14px">Agregar aliado y recompensa</h3>
+    <input class="in" id="aNom" placeholder="Negocio aliado (ej. Fotocopias Central)"><input class="in" id="rNom2" placeholder="Recompensa (ej. 20 copias gratis)" style="margin-top:6px"><input class="in" id="rCos" type="number" min="1" placeholder="Costo en créditos" style="margin-top:6px">
+    <button class="btn" id="rAdd" style="margin-top:8px">Agregar</button>`;
+  } else if (admTab==="factores"){
+    body = `<p class="small muted">Kilos de residuo evitado por cada kilo entregado, y kilos estimados por objeto reutilizado. Deben cargarse desde fuentes oficiales; los valores actuales son de referencia para la demo.</p>
+    <table class="adm">${Object.entries(S.factores).map(([k,v])=>`<tr><td>${k==="objeto"?"Objeto reutilizado (kg por objeto)":esc(k)}</td><td><input class="in" style="width:90px;padding:6px" type="number" step="0.1" min="0" data-fac="${esc(k)}" value="${v}"></td></tr>`).join("")}</table>
+    <button class="btn" id="facOk" style="margin-top:8px">Guardar factores</button>`;
+  } else if (admTab==="reportes"){
+    const tot = S.chats.filter(c=>c.tx.done).length, kg = Object.values(S.users).reduce((a,u)=>a+u.kg,0);
+    const porTipo = Object.keys(TIPOS).map(k=>[TIPOS[k].n, S.posts.filter(p=>p.tipo===k).length]);
+    body = `<div class="stats"><div class="stat" style="background:var(--azul-claro);color:var(--azul)"><b>${S.posts.filter(p=>!p.oculto).length}</b><span>Publicaciones</span></div><div class="stat" style="background:var(--verde-claro);color:var(--verde)"><b>${tot}</b><span>Operaciones completadas</span></div><div class="stat" style="background:var(--azul-claro);color:var(--azul)"><b>${fmtKg(kg)}</b><span>Residuos evitados</span></div></div>
+    <table class="adm" style="margin-top:12px"><tr><th>Tipo</th><th>Publicaciones</th></tr>${porTipo.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}
+    <tr><td>Entregas de reciclaje confirmadas</td><td>${S.entregas.filter(e=>e.estado==="Confirmada").length}</td></tr>
+    <tr><td>Cupones canjeados</td><td>${S.canjes.length}</td></tr>
+    <tr><td>Comisiones por alquiler (15 %)</td><td>${bs(S.chats.filter(c=>c.tx.done && post(c.post).tipo==="alquiler").reduce((a,c)=>a+post(c.post).precio*COMISION,0))}</td></tr></table>`;
+  } else {
+    const dens = S.denuncias.filter(d=>!d.resuelta);
+    body = dens.length?`<table class="adm"><tr><th>Publicación</th><th>Motivo</th><th></th></tr>${dens.map(d=>{const p=post(d.post)||{titulo:"(eliminada)"};return `<tr><td>${esc(p.titulo)}<br><span class="muted">${fecha(d.t)}</span></td><td>${esc(d.motivo)}</td><td><button class="link" style="color:var(--rojo)" data-ocultar="${d.id}">Ocultar</button><br><button class="link" data-descartar="${d.id}">Descartar</button></td></tr>`;}).join("")}</table>`:`<div class="empty">No hay publicaciones denunciadas.</div>`;
+  }
+  return `<h2 style="margin-top:4px">Panel de administración</h2><div class="tabs">${t("centros","Centros")}${t("recompensas","Aliados y recompensas")}${t("factores","Factores de impacto")}${t("reportes","Reportes")}${t("denuncias","Denuncias"+(S.denuncias.filter(d=>!d.resuelta).length?" ("+S.denuncias.filter(d=>!d.resuelta).length+")":""))}</div><div class="card">${body}</div>`;
+}
+
+/* ---------------- hojas modales y avisos ---------------- */
+function sheet(html, onMount){
+  const o = document.createElement("div"); o.className="overlay";
+  o.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
+  o.addEventListener("click", e=>{ if(e.target===o) o.remove(); });
+  document.body.appendChild(o); if(onMount) onMount(o); return o;
+}
+function toast(t){ const d=document.createElement("div"); d.className="toast"; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),3200); }
+function leerImagen(file, max=900){
+  return new Promise((res,rej)=>{
+    const fr = new FileReader();
+    fr.onload = () => { const img = new Image(); img.onload = () => {
+      const k = Math.min(1, max/Math.max(img.width,img.height)); const c = document.createElement("canvas");
+      c.width = Math.round(img.width*k); c.height = Math.round(img.height*k); c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      res(c.toDataURL("image/jpeg",.72)); }; img.onerror = rej; img.src = fr.result; };
+    fr.onerror = rej; fr.readAsDataURL(file);
+  });
+}
+
+/* ---------------- eventos ---------------- */
+function bind(){
+  const app = $("#app");
+  app.onclick = async e => {
+    const b = e.target.closest("button, [data-go]"); if(!b) return;
+    const d = b.dataset;
+    if (d.rol){ S.rol=d.rol; save(); R={v:"inicio"}; render(); return; }
+    if (d.go){ go(d.go); return; }
+    if (b.id==="fClear"){ filtros={q:"",cat:"",tipo:"",min:"",max:"",estado:"",uni:""}; render(); return; }
+    if ("back" in d){ history_back(); return; }
+    if (d.post){ go("detalle",{id:d.post}); return; }
+    if (d.chat){ go("chat",{id:d.chat}); return; }
+    if (d.cat){ filtros = {q:"",cat:d.cat,tipo:"",min:"",max:"",estado:"",uni:""}; go("buscar"); return; }
+    if (b.id==="gLogin"){ R={v:"inicio",paso:"registro"}; render(); return; }
+    if (b.id==="rOk"){
+      const n=$("#rNom").value.trim(), car=$("#rCar").value.trim(), ci=$("#rCi").value.trim(), foto=$("#rCiFoto").files.length;
+      if(!n) return toast("Escribe tu nombre."); if(!car) return toast("Escribe tu carrera."); if(!ci && !foto) return toast("Ingresa el número o la foto de tu carnet."); if(!$("#rTerm").checked) return toast("Debes aceptar los términos para continuar.");
+      Object.assign(S.me,{registrado:true,nombre:n,universidad:$("#rUni").value,carrera:car,carnet:ci||"foto",tutorial:true,verificado:false});
+      U(ME).nombre = n; U(ME).universidad = S.me.universidad;
+      notify(ME,"Recibimos tu carnet. Te avisamos cuando esté validado.");
+      save(); R={v:"inicio"}; render(); return;
+    }
+    if (b.id==="simVerif"){ S.me.verificado=true; notify(ME,"Tu carnet fue validado. Ya tienes la insignia “Verificado”."); save(); toast("¡Listo! Ahora tienes la insignia “Verificado”."); render(); return; }
+    // detalle
+    if (b.id==="interes"){ abrirChat(post(R.id)); return; }
+    if (b.id==="denunciar"){
+      sheet(`<h3>Denunciar publicación</h3><p class="small muted">El administrador la revisará.</p>${["Objeto prohibido o peligroso","Información falsa","Posible estafa","Contenido inapropiado"].map(m=>`<button class="opt" data-mot="${m}">${m}</button>`).join("")}`, o=>{
+        o.onclick = ev => { const x=ev.target.closest("[data-mot]"); if(x){ S.denuncias.push({id:uid("d"),post:R.id,motivo:x.dataset.mot,t:now(),resuelta:false}); save(); o.remove(); toast("Gracias. Enviamos tu denuncia al administrador."); } else if(ev.target===o) o.remove(); };
+      }); return;
+    }
+    if (b.id==="simInteres"){
+      const p = post(R.id); const otros = ["u2","u3","u4","u5"]; const who = otros[Math.floor(Math.random()*otros.length)];
+      const c = {id:uid("c"), post:p.id, owner:ME, buyer:who, msgs:[{from:who,text:"¡Hola! "+({venta:"Me interesa, ¿sigue disponible?",trueque:"Te propongo un trueque, ¿te sirve?",donacion:"¿Me lo podrías donar? Me ayudaría mucho.",alquiler:"Quisiera alquilarlo, ¿está libre?"}[p.tipo]),t:now()}], acuerdo:null, tx:{code:"RC-"+Math.random().toString(36).slice(2,8).toUpperCase(),okOwner:false,okBuyer:false,done:false}, rated:false};
+      p.status="Reservado"; S.chats.push(c); notify(ME, U(who).nombre+" quiere tu "+p.titulo); save(); go("chat",{id:c.id}); return;
+    }
+    if (b.id==="destacar"){ const p=post(R.id); p.destacadoHasta=now()+7*DIA; save(); toast("Tu publicación queda destacada 7 días (pago simulado)."); render(); return; }
+    if (b.id==="retirar"){ const p=post(R.id); p.oculto=true; save(); toast("Publicación retirada."); go("perfil"); return; }
+    // chat
+    if (b.id==="acordar"){
+      const c = S.chats.find(x=>x.id===R.id);
+      sheet(`<h3>Acordar entrega</h3><label class="f" for="aLug">Lugar</label><select class="in" id="aLug"><option>Punto Físico del campus</option><option>Puerta principal de la universidad</option><option>Biblioteca</option><option>Otro lugar público</option></select>
+      <label class="f" for="aHor">Día y hora</label><input class="in" id="aHor" type="datetime-local"><button class="btn block" style="margin-top:12px" id="aOk">Confirmar</button>`, o=>{
+        $("#aOk",o).onclick = ()=>{ const h=$("#aHor",o).value; if(!h) return toast("Elige día y hora."); c.acuerdo={lugar:$("#aLug",o).value, hora:new Date(h).toLocaleString("es-BO",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})}; c.msgs.push({from:"sys",text:"📍 Entrega acordada: "+c.acuerdo.lugar+", "+c.acuerdo.hora,t:now()}); save(); o.remove(); render(); };
+      }); return;
+    }
+    if (b.id==="scanYo" || b.id==="scanOtro"){
+      const c = S.chats.find(x=>x.id===R.id); const soyDueno=c.owner===ME;
+      const dueno = (b.id==="scanYo") === soyDueno;
+      if (dueno) c.tx.okOwner=true; else c.tx.okBuyer=true;
+      if (c.tx.okOwner && c.tx.okBuyer) completar(c); else { save(); render(); }
+      return;
+    }
+    if (d.rate){ const n=+d.rate; app.querySelectorAll("[data-rate]").forEach(x=>x.textContent= +x.dataset.rate<=n?"★":"☆"); $("#rateOk").disabled=false; $("#rateOk").dataset.n=n; return; }
+    if (b.id==="rateOk"){ const c=S.chats.find(x=>x.id===R.id); const otro=c.owner===ME?c.buyer:c.owner; U(otro).ratings.push(+b.dataset.n); U(ME).ratings.push(5); c.rated=true; c.msgs.push({from:"sys",text:"⭐ Calificaste con "+b.dataset.n+" estrellas"+($("#rateTxt").value.trim()?": “"+$("#rateTxt").value.trim()+"”":"")+".",t:now()}); save(); render(); return; }
+    // publicar
+    if (d.pcat){ pub.cat=d.pcat; pub.sub=""; render(); return; }
+    if (d.psub){ pub.sub=d.psub; render(); return; }
+    if (d.pest){ leerPub(); pub.estado=d.pest; render(); return; }
+    if (d.ptipo){ leerPub(); pub.tipo=d.ptipo; render(); return; }
+    if (d.pmat){ pub.material=d.pmat; render(); return; }
+    if (d.pent){ pub.entrega=d.pent; render(); return; }
+    if (d.delfoto){ pub.fotos.splice(+d.delfoto,1); render(); return; }
+    if (b.id==="pBack"){ leerPub(); pub.paso--; render(); return; }
+    if (b.id==="pNext"){ leerPub(); const err=validarPaso(pub); if(err) return toast(err); pub.paso++; render(); window.scrollTo(0,0); return; }
+    if (b.id==="pPub"){
+      const x = pub; const c = cat(x.cat);
+      const p = {id:uid("p"),owner:ME,cat:x.cat,sub:x.sub,titulo:x.titulo.trim(),desc:x.desc.trim(),estado:x.estado,tipo:x.tipo,precio:+x.precio||0,periodo:x.tipo==="alquiler"?x.periodo:"",busca:x.busca.trim(),entrega:x.entrega,status:"Disponible",fotos:x.fotos,emoji:c.ic,creado:now(),destacadoHasta:0,oculto:false};
+      S.posts.unshift(p); notify(ME,"Publicaste: "+p.titulo); pub=null; save(); toast("¡Publicado! Ya aparece en Inicio y en Buscar."); go("detalle",{id:p.id}); return;
+    }
+    // reciclar
+    if ("rmat" in d){ recMat=d.rmat; render(); return; }
+    if (d.entregar){
+      if (!S.me.verificado) return toast("Primero necesitas la insignia “Verificado”.");
+      const ce = centro(d.entregar);
+      const ya = S.entregas.find(x=>x.user===ME && x.centro===ce.id && hoy(x.t)===hoy(now()) && x.estado!=="Rechazada");
+      if (ya) return toast("Ya registraste una entrega en este centro hoy. Máximo una por centro al día.");
+      sheet(`<h3>Entrega en ${esc(ce.nombre)}</h3><p class="small muted">QR del centro escaneado (simulado). Indica qué entregas.</p>
+        <label class="f">Material</label><select class="in" id="eMat">${ce.materiales.map(m=>`<option>${esc(m)}</option>`).join("")}</select>
+        <label class="f" for="eKg">Cantidad aproximada (kg)</label><input class="in" id="eKg" type="number" min="0.1" step="0.1" value="1">
+        <button class="btn verde block" style="margin-top:12px" id="eOk">Registrar entrega</button>`, o=>{
+        $("#eOk",o).onclick=()=>{ const kg=+$("#eKg",o).value; if(!(kg>0)) return toast("Indica la cantidad en kg."); S.entregas.unshift({id:uid("e"),user:ME,centro:ce.id,material:$("#eMat",o).value,kg,t:now(),estado:"Pendiente"}); notify(ME,"Tu entrega en "+ce.nombre+" espera la confirmación del encargado."); save(); o.remove(); toast("Entrega registrada. El encargado debe confirmarla (prueba la vista Centro / Aliado)."); render(); };
+      }); return;
+    }
+    // créditos
+    if (d.canje){
+      const r = S.recompensas.find(x=>x.id===d.canje);
+      sheet(`<h3>Canjear ${esc(r.nombre)}</h3><p>Usarás <strong>${r.costo}</strong> Créditos Verdes. Se genera un QR de uso único, válido por 24 horas.</p><button class="btn verde block" id="kOk">Canjear</button>`, o=>{
+        $("#kOk",o).onclick=()=>{ if(U(ME).creditos<r.costo) return toast("No tienes créditos suficientes."); const code="CV-"+Math.random().toString(36).slice(2,8).toUpperCase(); S.canjes.unshift({id:uid("k"),user:ME,rec:r.id,code,t:now(),usado:false}); credit(ME,-r.costo,"Canje: "+r.nombre); save(); o.remove(); render(); };
+      }); return;
+    }
+    // perfil
+    if (b.id==="proOn"){ S.me.pro=true; notify(ME,"Activaste la Membresía Pro (simulado)."); save(); toast("Membresía Pro activa (simulada, sin cobro)."); render(); return; }
+    if (b.id==="proOff"){ S.me.pro=false; save(); render(); return; }
+    if (b.id==="verTut"){ sheet(`<h3>Créditos Verdes</h3><div class="tut"><div><b>🎁</b><span>${CRED_DON_TRUEQUE} créditos cuando <strong>entregas</strong> una donación o completas un trueque.</span></div><div><b>♻️</b><span>${CRED_RECICLAJE} créditos por entrega de residuos confirmada por el centro (una por centro al día).</span></div><div><b>☕</b><span>Canjéalos por beneficios en negocios aliados con un QR de uso único (24 h).</span></div><div><b>🚫</b><span>No se convierten en dinero ni sirven para pagar alquileres.</span></div></div>`); return; }
+    if (b.id==="reset"){ if(confirm("¿Borrar todos los datos de la demo en este navegador?")){ localStorage.removeItem(KEY); S=semilla(); pub=null; R={v:"inicio"}; render(); } return; }
+    // centro / aliado
+    if (d.conf){ const x=S.entregas.find(e=>e.id===d.conf); x.estado="Confirmada"; const kgEv = x.kg*(S.factores[x.material]??1); U(x.user).kg += kgEv; credit(x.user, CRED_RECICLAJE, "Reciclaje: "+x.material+" ("+fmtKg(x.kg)+")"); notify(x.user,"Evitaste "+fmtKg(kgEv)+" de residuos en Bolivia."); save(); toast("Entrega confirmada: +"+CRED_RECICLAJE+" créditos para el estudiante."); render(); return; }
+    if (d.rech){ const x=S.entregas.find(e=>e.id===d.rech); x.estado="Rechazada"; notify(x.user,"Tu entrega en "+centro(x.centro).nombre+" no fue confirmada."); save(); render(); return; }
+    // admin
+    if (d.adm){ admTab=d.adm; render(); return; }
+    if (d.delc){ S.centros=S.centros.filter(c=>c.id!==d.delc); save(); render(); return; }
+    if (d.delr){ S.recompensas=S.recompensas.filter(r=>r.id!==d.delr); save(); render(); return; }
+    if (b.id==="cAdd"){ const n=$("#cNom").value.trim(); const mats=[...app.querySelectorAll("[data-cmat]:checked")].map(x=>x.dataset.cmat); if(!n||!mats.length) return toast("Escribe el nombre y elige al menos un material."); S.centros.push({id:uid("c"),nombre:n,direccion:$("#cDir").value.trim()||"Sin dirección",horario:$("#cHor").value.trim()||"Sin horario",materiales:mats}); save(); toast("Centro agregado."); render(); return; }
+    if (b.id==="rAdd"){ const a=$("#aNom").value.trim(), n=$("#rNom2").value.trim(), c=+$("#rCos").value; if(!a||!n||!(c>0)) return toast("Completa aliado, recompensa y costo."); let al=S.aliados.find(x=>x.nombre===a); if(!al){al={id:uid("a"),nombre:a};S.aliados.push(al);} S.recompensas.push({id:uid("r"),aliado:al.id,nombre:n,costo:c,ic:"🎁"}); save(); toast("Recompensa agregada."); render(); return; }
+    if (b.id==="facOk"){ app.querySelectorAll("[data-fac]").forEach(x=>{ const v=parseFloat(x.value); if(v>=0) S.factores[x.dataset.fac]=v; }); save(); toast("Factores guardados."); return; }
+    if (d.ocultar){ const x=S.denuncias.find(z=>z.id===d.ocultar); x.resuelta=true; const p=post(x.post); if(p) p.oculto=true; save(); toast("Publicación ocultada."); render(); return; }
+    if (d.descartar){ S.denuncias.find(z=>z.id===d.descartar).resuelta=true; save(); render(); return; }
+  };
+  app.onsubmit = async e => {
+    e.preventDefault(); const f = e.target;
+    if (f.id==="homeSearch"){ filtros={q:$("#hq").value,cat:"",tipo:"",min:"",max:"",estado:"",uni:""}; go("buscar"); }
+    if (f.id==="fSearch"){ filtros.q=$("#fq").value; render(); }
+    if (f.id==="recForm"){ recQ=$("#recQ").value; render(); }
+    if (f.id==="msgForm"){ const t=$("#msgTxt").value.trim(); if(!t) return; const c=S.chats.find(x=>x.id===R.id); c.msgs.push({from:ME,text:t,t:now()}); save(); render(); }
+    if (f.id==="valForm"){ const code=$("#valCode").value.trim().toUpperCase(); const k=S.canjes.find(x=>x.code===code); if(!k) return toast("Código no encontrado."); if(k.usado) return toast("Este cupón ya fue usado."); if(k.t+DIA<now()) return toast("Este cupón venció (24 h)."); k.usado=true; const r=S.recompensas.find(x=>x.id===k.rec)||{nombre:"recompensa"}; notify(k.user,"Usaste tu cupón: "+r.nombre); save(); toast("✓ Cupón válido: "+r.nombre+". Marcado como usado."); render(); }
+  };
+  app.onchange = async e => {
+    const t = e.target;
+    if (["fCat","fTipo","fEst","fUni","fMin","fMax"].includes(t.id)){
+      filtros = Object.assign(filtros,{cat:$("#fCat").value,tipo:$("#fTipo").value,estado:$("#fEst").value,uni:$("#fUni").value,min:$("#fMin").value,max:$("#fMax").value,q:$("#fq").value}); render(); return;
+    }
+    if (t.matches("[data-addfoto]") && t.files[0]){
+      if (pub.fotos.length>=5) return toast("Máximo 5 fotos.");
+      try { pub.fotos.push(await leerImagen(t.files[0])); render(); } catch(err){ toast("No se pudo leer esa imagen."); }
+      return;
+    }
+    if (t.id==="msgFoto" && t.files[0]){
+      try { const f=await leerImagen(t.files[0],500); const c=S.chats.find(x=>x.id===R.id); c.msgs.push({from:ME,text:"📷 Foto",foto:f,t:now()}); save(); render(); } catch(err){ toast("No se pudo leer esa imagen."); }
+      return;
+    }
+    if (t.id==="pPre" && pub && pub.tipo==="alquiler"){ leerPub(); render(); }
+  };
+  if (R.v==="chat"){ const c=S.chats.find(x=>x.id===R.id); if(c){ dibujarQR($("#qrTx"), c.tx.code); const cb=$("#chatbox"); if(cb) cb.scrollTop=cb.scrollHeight; } }
+  document.querySelectorAll("canvas[data-qr]").forEach(cv=>dibujarQR(cv, cv.dataset.qr));
+}
+function history_back(){ if (R.v==="detalle" || R.v==="chats" || R.v==="creditos" || R.v==="notifs") go("inicio"); else if (R.v==="chat") { const c=S.chats.find(x=>x.id===R.id); go(c?"detalle":"inicio", c?{id:c.post}:{}); } else go("inicio"); }
+render();
+</script>
+</body>
+</html>
